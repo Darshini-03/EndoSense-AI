@@ -1,0 +1,148 @@
+
+ENDOSENSE-AI
+MACHINE LEARNING EVALUATION REPORT
+
+1. PROJECT OVERVIEW
+
+EndoSense-AI is an educational health-screening
+prototype using machine learning models for
+PCOS, Thyroid and Diabetes dataset classification.
+
+The models provide preliminary predictions only.
+They are not medical diagnostic systems.
+
+
+2. ALGORITHMS USED
+
+The following algorithms were trained and compared:
+
+1. Logistic Regression
+2. Decision Tree
+3. Random Forest
+
+
+3. SELECTED MODELS
+
+PCOS:
+Selected Model: Decision Tree
+
+Thyroid:
+Selected Model: Random Forest
+
+Diabetes:
+Selected Model: Logistic Regression
+
+
+4. TEST SET RESULTS
+
+PCOS - Decision Tree:
+Accuracy: 63.30%
+Precision: 44.44%
+Recall: 44.44%
+F1 Score: 44.44%
+
+Confusion Matrix:
+[[53, 20],
+ [20, 16]]
+
+
+THYROID - Random Forest:
+Accuracy: 100.00%
+Precision: 100.00%
+Recall: 100.00%
+F1 Score: 100.00%
+
+Confusion Matrix:
+[[30, 0, 0],
+ [0, 7, 0],
+ [0, 0, 6]]
+
+
+DIABETES - Logistic Regression:
+Accuracy: 70.78%
+Precision: 60.00%
+Recall: 50.00%
+F1 Score: 54.55%
+
+Confusion Matrix:
+[[82, 18],
+ [27, 27]]
+
+
+5. CROSS-VALIDATION RESULTS
+
+Five-fold stratified cross-validation was performed
+on the training data.
+
+PCOS - Decision Tree:
+Mean Accuracy: 61.11%
+Mean Recall: 41.23%
+Mean F1 Score: 40.30%
+
+THYROID - Random Forest:
+Mean Macro Recall: 93.44%
+Mean Macro F1 Score: 94.24%
+
+DIABETES - Logistic Regression:
+Mean Accuracy: 78.82%
+Mean Recall: 57.48%
+Mean F1 Score: 65.45%
+
+
+6. MODEL SELECTION REASONS
+
+PCOS:
+Decision Tree was selected because it achieved
+the highest positive-class recall among the
+evaluated PCOS models in cross-validation.
+
+Thyroid:
+Random Forest was selected because it achieved
+the highest macro recall and macro F1 score.
+
+Diabetes:
+Logistic Regression was selected because it
+achieved the highest cross-validation accuracy
+and F1 score among the evaluated models.
+
+
+7. LIMITATIONS
+
+1. The models use public datasets and their
+   predictions reflect the patterns in those datasets.
+
+2. PCOS prediction uses three biomarker features.
+
+3. Thyroid classification uses five laboratory
+   measurement features. The medical interpretation
+   of its class labels must be verified.
+
+4. Diabetes prediction uses eight dataset features.
+
+5. The thyroid test set contains only 43 records.
+   Its 100% test accuracy should not be interpreted
+   as proof of clinical reliability.
+
+6. The PCOS and Diabetes results also show that
+   some positive cases are missed.
+
+7. Data leakage and preprocessing history must
+   be audited before claiming final model validity.
+
+8. These models are for educational screening
+   research only and cannot diagnose diseases.
+
+
+8. CONCLUSION
+
+Three separate machine learning pipelines were
+developed for PCOS, Thyroid and Diabetes
+classification.
+
+The selected models were saved using Joblib
+and connected to a reusable Python prediction
+module.
+
+Further validation, preprocessing audits and
+backend integration are required before the
+complete application can be tested.
