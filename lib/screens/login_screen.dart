@@ -17,6 +17,7 @@ class _LoginScreenState extends State<LoginScreen> {
   final _formKey = GlobalKey<FormState>();
 
   final TextEditingController _emailController = TextEditingController();
+
   final TextEditingController _passwordController = TextEditingController();
 
   bool _obscurePassword = true;
@@ -48,9 +49,11 @@ class _LoginScreenState extends State<LoginScreen> {
         password: _passwordController.text,
       );
 
+      debugPrint('LOGIN RESPONSE: $response');
+
       if (!mounted) return;
 
-      if (response['success'] == false) {
+      if (response['success'] != true) {
         throw Exception(
           response['message'] ?? 'Login failed. Please try again.',
         );
@@ -61,8 +64,8 @@ class _LoginScreenState extends State<LoginScreen> {
       });
 
       ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          content: Text(response['message'] ?? 'Login successful!'),
+        const SnackBar(
+          content: Text('Login successful!'),
           backgroundColor: Colors.green,
         ),
       );
@@ -71,7 +74,10 @@ class _LoginScreenState extends State<LoginScreen> {
         context,
         MaterialPageRoute(builder: (context) => const HomeScreen()),
       );
-    } catch (e) {
+    } catch (e, stackTrace) {
+      debugPrint('LOGIN ERROR: $e');
+      debugPrint('LOGIN STACK TRACE: $stackTrace');
+
       if (!mounted) return;
 
       setState(() {
@@ -82,6 +88,7 @@ class _LoginScreenState extends State<LoginScreen> {
         SnackBar(
           content: Text(e.toString().replaceFirst('Exception: ', '')),
           backgroundColor: Colors.red,
+          duration: const Duration(seconds: 5),
         ),
       );
     }
@@ -228,8 +235,8 @@ class _LoginScreenState extends State<LoginScreen> {
                       return 'Please enter your password';
                     }
 
-                    if (value.length < 6) {
-                      return 'Password must contain at least 6 characters';
+                    if (value.length < 10) {
+                      return 'Password must contain at least 10 characters';
                     }
 
                     return null;

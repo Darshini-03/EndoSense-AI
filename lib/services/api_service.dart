@@ -3,9 +3,7 @@ import 'dart:convert';
 import 'package:http/http.dart' as http;
 
 class ApiService {
-  // Android emulator address for your local Flask backend.
-  static const String baseUrl = 'http://10.0.2.2:5000';
-
+  static const String baseUrl = 'http://10.0.2.2:5001';
   static const Duration timeoutDuration = Duration(seconds: 20);
 
   static Map<String, String> get headers => {
@@ -13,59 +11,73 @@ class ApiService {
     'Accept': 'application/json',
   };
 
-  // POST request
   static Future<Map<String, dynamic>> post(
     String endpoint,
     Map<String, dynamic> data,
   ) async {
-    try {
-      final response = await http
-          .post(
-            Uri.parse('$baseUrl$endpoint'),
-            headers: headers,
-            body: jsonEncode(data),
-          )
-          .timeout(timeoutDuration);
+    final response = await http
+        .post(
+          Uri.parse('$baseUrl$endpoint'),
+          headers: headers,
+          body: jsonEncode(data),
+        )
+        .timeout(timeoutDuration);
 
-      return _handleResponse(response);
-    } catch (e) {
-      throw Exception('Unable to connect to server: $e');
-    }
+    return _handleResponse(response);
   }
 
-  // GET request
   static Future<Map<String, dynamic>> get(
     String endpoint, {
     String? token,
   }) async {
-    try {
-      final requestHeaders = {
-        ...headers,
-        if (token != null) 'Authorization': 'Bearer $token',
-      };
+    final requestHeaders = {
+      ...headers,
+      if (token != null) 'Authorization': 'Bearer $token',
+    };
 
-      final response = await http
-          .get(Uri.parse('$baseUrl$endpoint'), headers: requestHeaders)
-          .timeout(timeoutDuration);
+    final response = await http
+        .get(Uri.parse('$baseUrl$endpoint'), headers: requestHeaders)
+        .timeout(timeoutDuration);
 
-      return _handleResponse(response);
-    } catch (e) {
-      throw Exception('Unable to connect to server: $e');
-    }
+    return _handleResponse(response);
   }
 
-  // Response handling
+  // PUT request for updating profile
+  static Future<Map<String, dynamic>> put(
+    String endpoint,
+    Map<String, dynamic> data, {
+    String? token,
+  }) async {
+    final requestHeaders = {
+      ...headers,
+      if (token != null) 'Authorization': 'Bearer $token',
+    };
+
+    final response = await http
+        .put(
+          Uri.parse('$baseUrl$endpoint'),
+          headers: requestHeaders,
+          body: jsonEncode(data),
+        )
+        .timeout(timeoutDuration);
+
+    return _handleResponse(response);
+  }
+
   static Map<String, dynamic> _handleResponse(http.Response response) {
-    final dynamic decoded;
+    dynamic decoded;
 
     try {
       decoded = jsonDecode(response.body);
     } catch (_) {
-      throw Exception('Invalid response received from server');
+      throw Exception(
+        'Server returned non-JSON response. '
+        'HTTP Status: ${response.statusCode}.',
+      );
     }
 
     if (decoded is! Map<String, dynamic>) {
-      throw Exception('Unexpected server response');
+      throw Exception('Unexpected server response.');
     }
 
     if (response.statusCode >= 200 && response.statusCode < 300) {
