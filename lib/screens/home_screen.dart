@@ -2,6 +2,9 @@ import 'package:flutter/material.dart';
 
 import '../utils/app_theme.dart';
 import 'profile_screen.dart';
+import 'assessment_screen.dart';
+import 'history_screen.dart';
+import 'insights_screen.dart';
 
 class HomeScreen extends StatefulWidget {
   const HomeScreen({super.key});
@@ -13,11 +16,66 @@ class HomeScreen extends StatefulWidget {
 class _HomeScreenState extends State<HomeScreen> {
   int _selectedIndex = 0;
 
+  // Open Assessment Screen
+  Future<void> _openAssessment() async {
+    await Navigator.push(
+      context,
+      MaterialPageRoute(builder: (context) => const AssessmentScreen()),
+    );
+
+    if (!mounted) return;
+
+    setState(() {
+      _selectedIndex = 0;
+    });
+  }
+
+  // Open History Screen
+  Future<void> _openHistory() async {
+    await Navigator.push(
+      context,
+      MaterialPageRoute(builder: (context) => const HistoryScreen()),
+    );
+  }
+
+  // Open Insights Screen
+  Future<void> _openInsights() async {
+    await Navigator.push(
+      context,
+      MaterialPageRoute(builder: (context) => const InsightsScreen()),
+    );
+
+    if (!mounted) return;
+
+    setState(() {
+      _selectedIndex = 0;
+    });
+  }
+
+  // Bottom Navigation
   Future<void> _onItemTapped(int index) async {
     if (index == 0) {
       setState(() {
         _selectedIndex = 0;
       });
+      return;
+    }
+
+    if (index == 1) {
+      setState(() {
+        _selectedIndex = 1;
+      });
+
+      await _openAssessment();
+      return;
+    }
+
+    if (index == 2) {
+      setState(() {
+        _selectedIndex = 2;
+      });
+
+      await _openInsights();
       return;
     }
 
@@ -36,23 +94,7 @@ class _HomeScreenState extends State<HomeScreen> {
       setState(() {
         _selectedIndex = 0;
       });
-
-      return;
     }
-
-    setState(() {
-      _selectedIndex = 0;
-    });
-
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(
-        content: Text(
-          index == 1
-              ? 'Assessment screen will be connected during integration.'
-              : 'Insights screen will be connected during integration.',
-        ),
-      ),
-    );
   }
 
   @override
@@ -145,15 +187,7 @@ class _HomeScreenState extends State<HomeScreen> {
                   const SizedBox(height: 20),
 
                   ElevatedButton(
-                    onPressed: () {
-                      ScaffoldMessenger.of(context).showSnackBar(
-                        const SnackBar(
-                          content: Text(
-                            'Health assessment will be connected during integration.',
-                          ),
-                        ),
-                      );
-                    },
+                    onPressed: _openAssessment,
                     style: ElevatedButton.styleFrom(
                       backgroundColor: Colors.white,
                       foregroundColor: AppTheme.primaryColor,
@@ -191,7 +225,9 @@ class _HomeScreenState extends State<HomeScreen> {
                     const Color(0xFFE5F5F2),
                   ),
                 ),
+
                 const SizedBox(width: 14),
+
                 Expanded(
                   child: _buildOverviewCard(
                     Icons.analytics_outlined,
@@ -215,13 +251,20 @@ class _HomeScreenState extends State<HomeScreen> {
                     const Color(0xFFFFF1E5),
                   ),
                 ),
+
                 const SizedBox(width: 14),
+
+                // Clickable History Card
                 Expanded(
-                  child: _buildOverviewCard(
-                    Icons.history_rounded,
-                    'History',
-                    'View',
-                    const Color(0xFFF2EAFE),
+                  child: InkWell(
+                    onTap: _openHistory,
+                    borderRadius: BorderRadius.circular(18),
+                    child: _buildOverviewCard(
+                      Icons.history_rounded,
+                      'History',
+                      'View',
+                      const Color(0xFFF2EAFE),
+                    ),
                   ),
                 ),
               ],
@@ -288,7 +331,9 @@ class _HomeScreenState extends State<HomeScreen> {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Icon(Icons.info_outline, color: AppTheme.primaryColor),
+
                   SizedBox(width: 10),
+
                   Expanded(
                     child: Text(
                       'EndoSense-AI provides preliminary health awareness insights and is not a substitute for professional medical diagnosis.',
@@ -314,14 +359,17 @@ class _HomeScreenState extends State<HomeScreen> {
             icon: Icon(Icons.home_rounded),
             label: 'Home',
           ),
+
           BottomNavigationBarItem(
             icon: Icon(Icons.assignment_outlined),
             label: 'Assessment',
           ),
+
           BottomNavigationBarItem(
             icon: Icon(Icons.insights_rounded),
             label: 'Insights',
           ),
+
           BottomNavigationBarItem(
             icon: Icon(Icons.person_outline),
             label: 'Profile',
@@ -331,6 +379,7 @@ class _HomeScreenState extends State<HomeScreen> {
     );
   }
 
+  // Overview Card Widget
   Widget _buildOverviewCard(
     IconData icon,
     String title,

@@ -4,90 +4,115 @@ import 'package:http/http.dart' as http;
 
 class ApiService {
   static const String baseUrl = 'http://10.0.2.2:5001';
-  static const Duration timeoutDuration = Duration(seconds: 20);
 
-  static Map<String, String> get headers => {
-    'Content-Type': 'application/json',
-    'Accept': 'application/json',
-  };
-
-  static Future<Map<String, dynamic>> post(
-    String endpoint,
-    Map<String, dynamic> data,
-  ) async {
-    final response = await http
-        .post(
-          Uri.parse('$baseUrl$endpoint'),
-          headers: headers,
-          body: jsonEncode(data),
-        )
-        .timeout(timeoutDuration);
-
-    return _handleResponse(response);
+  static Map<String, String> _headers({String? token}) {
+    return {
+      'Content-Type': 'application/json',
+      'Accept': 'application/json',
+      if (token != null && token.isNotEmpty) 'Authorization': 'Bearer $token',
+    };
   }
 
+  // POST request
+  static Future<Map<String, dynamic>> post(
+    String endpoint,
+    Map<String, dynamic> data, {
+    String? token,
+  }) async {
+    try {
+      final response = await http
+          .post(
+            Uri.parse('$baseUrl$endpoint'),
+            headers: _headers(token: token),
+            body: jsonEncode(data),
+          )
+          .timeout(const Duration(seconds: 30));
+
+      return _handleResponse(response);
+    } catch (e) {
+      throw Exception('Unable to connect to the server: $e');
+    }
+  }
+
+  // GET request
   static Future<Map<String, dynamic>> get(
     String endpoint, {
     String? token,
   }) async {
-    final requestHeaders = {
-      ...headers,
-      if (token != null) 'Authorization': 'Bearer $token',
-    };
+    try {
+      final response = await http
+          .get(Uri.parse('$baseUrl$endpoint'), headers: _headers(token: token))
+          .timeout(const Duration(seconds: 30));
 
-    final response = await http
-        .get(Uri.parse('$baseUrl$endpoint'), headers: requestHeaders)
-        .timeout(timeoutDuration);
-
-    return _handleResponse(response);
+      return _handleResponse(response);
+    } catch (e) {
+      throw Exception('Unable to connect to the server: $e');
+    }
   }
 
-  // PUT request for updating profile
+  // PUT request
   static Future<Map<String, dynamic>> put(
     String endpoint,
     Map<String, dynamic> data, {
     String? token,
   }) async {
-    final requestHeaders = {
-      ...headers,
-      if (token != null) 'Authorization': 'Bearer $token',
-    };
+    try {
+      final response = await http
+          .put(
+            Uri.parse('$baseUrl$endpoint'),
+            headers: _headers(token: token),
+            body: jsonEncode(data),
+          )
+          .timeout(const Duration(seconds: 30));
 
-    final response = await http
-        .put(
-          Uri.parse('$baseUrl$endpoint'),
-          headers: requestHeaders,
-          body: jsonEncode(data),
-        )
-        .timeout(timeoutDuration);
-
-    return _handleResponse(response);
+      return _handleResponse(response);
+    } catch (e) {
+      throw Exception('Unable to connect to the server: $e');
+    }
   }
 
+  // DELETE request
+  static Future<Map<String, dynamic>> delete(
+    String endpoint, {
+    String? token,
+  }) async {
+    try {
+      final response = await http
+          .delete(
+            Uri.parse('$baseUrl$endpoint'),
+            headers: _headers(token: token),
+          )
+          .timeout(const Duration(seconds: 30));
+
+      return _handleResponse(response);
+    } catch (e) {
+      throw Exception('Unable to connect to the server: $e');
+    }
+  }
+
+  // Handle API response
   static Map<String, dynamic> _handleResponse(http.Response response) {
-    dynamic decoded;
+    final dynamic decoded;
 
     try {
       decoded = jsonDecode(response.body);
     } catch (_) {
-      throw Exception(
-        'Server returned non-JSON response. '
-        'HTTP Status: ${response.statusCode}.',
-      );
+      throw Exception('Invalid response received from the server.');
     }
 
-    if (decoded is! Map<String, dynamic>) {
-      throw Exception('Unexpected server response.');
+    if (decoded is! Map) {
+      throw Exception('Unexpected response format from the server.');
     }
+
+    final Map<String, dynamic> data = Map<String, dynamic>.from(decoded);
 
     if (response.statusCode >= 200 && response.statusCode < 300) {
-      return decoded;
+      return data;
     }
 
-    throw Exception(
-      decoded['message'] ??
-          decoded['error'] ??
-          'Server error: ${response.statusCode}',
-    );
+    final message =
+        data['message'] ?? data['error'] ?? data['msg'] ?? 'Request failed.';
+
+    throw Exception(message.toString());
   }
 }
