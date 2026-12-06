@@ -2,6 +2,9 @@ import 'package:flutter/material.dart';
 
 import '../utils/app_theme.dart';
 import 'profile_screen.dart';
+import 'graphics_dashboard_screen.dart';
+import 'assessment_screen.dart';
+import 'assessment_history_screen.dart';
 
 class HomeScreen extends StatefulWidget {
   const HomeScreen({super.key});
@@ -21,14 +24,16 @@ class _HomeScreenState extends State<HomeScreen> {
       return;
     }
 
-    if (index == 3) {
+    if (index == 1) {
       setState(() {
-        _selectedIndex = 3;
+        _selectedIndex = 1;
       });
 
       await Navigator.push(
         context,
-        MaterialPageRoute(builder: (context) => const ProfileScreen()),
+        MaterialPageRoute(
+          builder: (context) => const AssessmentScreen(),
+        ),
       );
 
       if (!mounted) return;
@@ -40,17 +45,75 @@ class _HomeScreenState extends State<HomeScreen> {
       return;
     }
 
-    setState(() {
-      _selectedIndex = 0;
-    });
+    if (index == 2) {
+      setState(() {
+        _selectedIndex = 2;
+      });
 
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(
-        content: Text(
-          index == 1
-              ? 'Assessment screen will be connected during integration.'
-              : 'Insights screen will be connected during integration.',
+      await Navigator.push(
+        context,
+        MaterialPageRoute(
+          builder: (context) => const GraphicsDashboardScreen(),
         ),
+      );
+
+      if (!mounted) return;
+
+      setState(() {
+        _selectedIndex = 0;
+      });
+
+      return;
+    }
+
+    if (index == 3) {
+      setState(() {
+        _selectedIndex = 3;
+      });
+
+      await Navigator.push(
+        context,
+        MaterialPageRoute(
+          builder: (context) => const ProfileScreen(),
+        ),
+      );
+
+      if (!mounted) return;
+
+      setState(() {
+        _selectedIndex = 0;
+      });
+
+      return;
+    }
+
+    if (index == 4) {
+      setState(() {
+        _selectedIndex = 4;
+      });
+
+      await Navigator.push(
+        context,
+        MaterialPageRoute(
+          builder: (context) => const AssessmentHistoryScreen(),
+        ),
+      );
+
+      if (!mounted) return;
+
+      setState(() {
+        _selectedIndex = 0;
+      });
+
+      return;
+    }
+  }
+
+  void _openAssessmentHistory() {
+    Navigator.push(
+      context,
+      MaterialPageRoute(
+        builder: (context) => const AssessmentHistoryScreen(),
       ),
     );
   }
@@ -146,11 +209,10 @@ class _HomeScreenState extends State<HomeScreen> {
 
                   ElevatedButton(
                     onPressed: () {
-                      ScaffoldMessenger.of(context).showSnackBar(
-                        const SnackBar(
-                          content: Text(
-                            'Health assessment will be connected during integration.',
-                          ),
+                      Navigator.push(
+                        context,
+                        MaterialPageRoute(
+                          builder: (context) => const AssessmentScreen(),
                         ),
                       );
                     },
@@ -217,11 +279,15 @@ class _HomeScreenState extends State<HomeScreen> {
                 ),
                 const SizedBox(width: 14),
                 Expanded(
-                  child: _buildOverviewCard(
-                    Icons.history_rounded,
-                    'History',
-                    'View',
-                    const Color(0xFFF2EAFE),
+                  child: InkWell(
+                    onTap: _openAssessmentHistory,
+                    borderRadius: BorderRadius.circular(18),
+                    child: _buildOverviewCard(
+                      Icons.history_rounded,
+                      'History',
+                      'View',
+                      const Color(0xFFF2EAFE),
+                    ),
                   ),
                 ),
               ],
@@ -261,7 +327,10 @@ class _HomeScreenState extends State<HomeScreen> {
 
                   const Text(
                     'No Recent Activity',
-                    style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
+                    style: TextStyle(
+                      fontSize: 16,
+                      fontWeight: FontWeight.bold,
+                    ),
                   ),
 
                   const SizedBox(height: 6),
@@ -287,7 +356,10 @@ class _HomeScreenState extends State<HomeScreen> {
               child: const Row(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Icon(Icons.info_outline, color: AppTheme.primaryColor),
+                  Icon(
+                    Icons.info_outline,
+                    color: AppTheme.primaryColor,
+                  ),
                   SizedBox(width: 10),
                   Expanded(
                     child: Text(
@@ -326,6 +398,10 @@ class _HomeScreenState extends State<HomeScreen> {
             icon: Icon(Icons.person_outline),
             label: 'Profile',
           ),
+          BottomNavigationBarItem(
+            icon: Icon(Icons.history_rounded),
+            label: 'History',
+          ),
         ],
       ),
     );
@@ -346,20 +422,30 @@ class _HomeScreenState extends State<HomeScreen> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Icon(icon, size: 30, color: AppTheme.primaryColor),
+          Icon(
+            icon,
+            size: 30,
+            color: AppTheme.primaryColor,
+          ),
 
           const SizedBox(height: 15),
 
           Text(
             title,
-            style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 14),
+            style: const TextStyle(
+              fontWeight: FontWeight.bold,
+              fontSize: 14,
+            ),
           ),
 
           const SizedBox(height: 5),
 
           Text(
             subtitle,
-            style: const TextStyle(color: Colors.black54, fontSize: 12),
+            style: const TextStyle(
+              color: Colors.black54,
+              fontSize: 12,
+            ),
           ),
         ],
       ),
