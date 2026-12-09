@@ -384,7 +384,7 @@ class AdvancedIntegrationTests(unittest.TestCase):
             result["baseline_score"],
         )
 
-    def test_screening_modules_and_missing_metabolic_model(self):
+    def test_screening_modules_all_four_models(self):
 
         assessment = self.client.post(
             "/assessments",
@@ -450,14 +450,15 @@ class AdvancedIntegrationTests(unittest.TestCase):
             json={
                 "assessment_id": assessment_id,
                 "screening_category": "metabolic",
-                "input_data": {},
+                "input_data": {'RIDAGEYR': 40, 'RIAGENDR': 2, 'RIDRETH3': 6, 'BMXBMI': 28.5, 'DMDEDUC2': 5, 'INDFMPIR': 3.0},
             },
         )
-        self.assertEqual(metabolic.status_code, 503)
-        unavailable = metabolic.get_json()["screening_result"]
-        self.assertEqual(unavailable["status"], "model_not_available")
-        self.assertIsNone(unavailable["prediction_class"])
-        self.assertIsNone(unavailable["risk_probability"])
+        self.assertEqual(metabolic.status_code, 201, metabolic.get_json())
+        result = metabolic.get_json()["screening"]["screening_result"]
+        self.assertEqual(result["status"], "prediction_completed")
+        self.assertEqual(result["prediction_class"], 0)
+        self.assertIsNone(result["risk_probability"])
+        self.assertFalse(result["clinical_validation"])
 
     def test_missing_jwt_on_new_endpoints(self):
 

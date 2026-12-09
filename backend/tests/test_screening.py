@@ -152,10 +152,33 @@ class ScreeningTests(unittest.TestCase):
                 self.assertFalse(result["clinical_validation"])
                 self.assertIsNone(result["risk_probability"])
 
-    def test_metabolic_unavailable(self):
+    def test_metabolic_prediction(self):
+        self.data["screening_category"] = "metabolic"
+        self.data["input_data"] = {'RIDAGEYR': 40, 'RIAGENDR': 2, 'RIDRETH3': 6, 'BMXBMI': 28.5, 'DMDEDUC2': 5, 'INDFMPIR': 3.0}
+        response = self.submit()
+        self.assertEqual(response.status_code, 201, response.get_json())
+        result = response.get_json()["screening"]["screening_result"]
+        self.assertEqual(result["prediction_class"], 0)
+        self.assertEqual(result["status"], "prediction_completed")
+        self.assertFalse(result["clinical_validation"])
+        self.assertIsNone(result["risk_probability"])
+        screening_id = response.get_json()["screening_id"]
+        saved = self.client.get(
+            f"/screenings/{screening_id}",
+            headers=self.headers
+        )
+        self.assertEqual(saved.status_code, 200)
+
+    def test_metabolic_missing_inputs(self):
         self.data["screening_category"] = "metabolic"
         self.data["input_data"] = {}
-        self.assertEqual(self.submit().status_code, 503)
+        self.assertEqual(self.submit().status_code, 400)
+
+    def test_metabolic_invalid_category_code(self):
+        self.data["screening_category"] = "metabolic"
+        self.data["input_data"] = {'RIDAGEYR': 40, 'RIAGENDR': 2, 'RIDRETH3': 6, 'BMXBMI': 28.5, 'DMDEDUC2': 5, 'INDFMPIR': 3.0}
+        self.data["input_data"]["RIAGENDR"] = 9
+        self.assertEqual(self.submit().status_code, 400)
 
     def test_invalid_model_input(self):
         self.data["input_data"] = {}
