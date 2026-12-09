@@ -163,6 +163,25 @@ def create_screening():
             "message": str(error)
         }), 400
 
+    except FileNotFoundError:
+
+        db.session.rollback()
+
+        return jsonify({
+            "success": False,
+            "message": "Trained model is not available",
+            "screening_result": {
+                "screening_category": category,
+                "status": "model_not_available",
+                "prediction_class": None,
+                "risk_level": None,
+                "risk_probability": None,
+                "model_version": None,
+                "clinical_validation": False,
+                "message": "Trained model is not available"
+            }
+        }), 503
+
     except Exception:
 
         db.session.rollback()

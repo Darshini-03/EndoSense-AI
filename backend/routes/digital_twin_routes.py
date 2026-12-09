@@ -209,3 +209,94 @@ def delete_simulation(simulation_id):
         "success": True,
         "message": "Simulation deleted successfully"
     }), 200
+
+# DIGITAL TWIN V2 INTEGRATION
+from services.digital_twin_v2_service import (
+    simulate_lifestyle_v2
+)
+
+
+@digital_twin_bp.route(
+    "/digital-twin/v2/simulate",
+    methods=["POST"]
+)
+@jwt_required()
+def create_simulation_v2():
+
+    user_id = int(get_jwt_identity())
+
+    data = request.get_json(silent=True)
+
+    if not isinstance(data, dict):
+        return jsonify({
+            "success": False,
+            "message": "Valid JSON data required"
+        }), 400
+
+    allowed_fields = {
+        "baseline_data",
+        "lifestyle_changes",
+        "simulation_days"
+    }
+
+    if set(data) - allowed_fields:
+        return jsonify({
+            "success": False,
+            "message": "Unexpected simulation field"
+        }), 400
+
+    baseline_data = data.get("baseline_data")
+
+    lifestyle_changes = data.get(
+        "lifestyle_changes"
+    )
+
+    simulation_days = data.get(
+        "simulation_days", 14
+    )
+
+    try:
+
+        result = simulate_lifestyle_v2(
+            baseline_data,
+            lifestyle_changes,
+            simulation_days
+        )
+
+    except ValueError as error:
+
+        return jsonify({
+            "success": False,
+            "message": str(error)
+        }), 400
+
+    try:
+
+        simulation = DigitalTwinSimulation(
+            user_id=user_id,
+            baseline_data=baseline_data,
+            lifestyle_changes=lifestyle_changes,
+            simulation_days=simulation_days,
+            baseline_score=result["baseline_score"],
+            simulated_score=result["simulated_score"],
+            simulation_result=result,
+            model_version=result["model_version"]
+        )
+
+        db.session.add(simulation)
+        db.session.commit()
+
+    except Exception:
+
+        db.session.rollback()
+
+        return jsonify({
+            "success": False,
+            "message": "Unable to save simulation"
+        }), 500
+
+    return jsonify({
+        "success": True,
+        "message": "Digital Twin V2 simulation completed",
+        "simulation": serialize_simulation(simulation)
+    }), 201
