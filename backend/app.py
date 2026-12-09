@@ -1,4 +1,3 @@
-
 import click
 
 from flask import Flask, jsonify, request
@@ -25,23 +24,39 @@ from routes.analytics_routes import analytics_bp
 from routes.advanced_routes import advanced_bp
 
 
+# --------------------------------------------------
+# FLASK APPLICATION INITIALIZATION
+# --------------------------------------------------
+
 app = Flask(__name__)
 
 app.config.from_object(Config)
 
-CORS(app)
+# JWT CONFIGURATION
+app.config["JWT_SECRET_KEY"] = (
+    "EndoSenseAI_Dev_2026_Secure_Key_Change_Before_Deployment_987654"
+)
 
-db.init_app(app)
+app.config["JWT_ACCESS_TOKEN_EXPIRES"] = 3600
 
 jwt = JWTManager(app)
 
+# CORS CONFIGURATION
+CORS(app)
+
+# DATABASE INITIALIZATION
+db.init_app(app)
+
+
+# --------------------------------------------------
+# REQUEST SIZE LIMIT
+# --------------------------------------------------
 
 UPLOAD_LIMITS_MB = {
     "lab.upload_lab_report": 11,
     "advanced.analyze_image": 6,
     "advanced.analyze_voice_upload": 8,
 }
-
 
 def request_limit_mb():
 
@@ -60,7 +75,6 @@ def apply_request_size_limit():
         request.content_length is not None
         and request.content_length > request.max_content_length
     ):
-
         raise RequestEntityTooLarge()
 
 
@@ -78,7 +92,10 @@ def handle_file_too_large(error):
     }), 413
 
 
-# Register all API modules
+# --------------------------------------------------
+# REGISTER API BLUEPRINTS
+# --------------------------------------------------
+
 app.register_blueprint(auth_bp)
 app.register_blueprint(profile_bp)
 app.register_blueprint(assessment_bp)
@@ -94,12 +111,18 @@ app.register_blueprint(analytics_bp)
 app.register_blueprint(advanced_bp)
 
 
-with app.app_context():
+# --------------------------------------------------
+# DATABASE TABLE CREATION
+# --------------------------------------------------
 
+with app.app_context():
     db.create_all()
 
 
-# List pending community posts
+# --------------------------------------------------
+# COMMUNITY MODERATION COMMANDS
+# --------------------------------------------------
+
 @app.cli.command("pending-posts")
 def pending_posts():
 
@@ -108,28 +131,17 @@ def pending_posts():
     ).all()
 
     if not posts:
-
         click.echo("No pending posts.")
         return
 
     for post in posts:
 
-        click.echo(
-            f"Post ID: {post.post_id}"
-        )
-
-        click.echo(
-            f"Title: {post.title!r}"
-        )
-
-        click.echo(
-            f"Content: {post.content!r}"
-        )
-
+        click.echo(f"Post ID: {post.post_id}")
+        click.echo(f"Title: {post.title!r}")
+        click.echo(f"Content: {post.content!r}")
         click.echo("-" * 40)
 
 
-# Local administrator moderation
 @app.cli.command("moderate-post")
 @click.argument("post_id", type=int)
 @click.argument(
@@ -144,13 +156,9 @@ def moderate_post(post_id, decision):
     )
 
     if not post:
-
-        raise click.ClickException(
-            "Post not found"
-        )
+        raise click.ClickException("Post not found")
 
     if post.moderation_status != "pending":
-
         raise click.ClickException(
             "Post is not pending moderation"
         )
@@ -159,10 +167,12 @@ def moderate_post(post_id, decision):
 
     db.session.commit()
 
-    click.echo(
-        f"Post {post_id}: {decision}"
-    )
+    click.echo(f"Post {post_id}: {decision}")
 
+
+# --------------------------------------------------
+# HOME / HEALTH CHECK API
+# --------------------------------------------------
 
 @app.route("/", methods=["GET"])
 def home():
@@ -173,10 +183,14 @@ def home():
     }), 200
 
 
+# --------------------------------------------------
+# RUN SERVER
+# --------------------------------------------------
+
 if __name__ == "__main__":
 
     app.run(
-        host="127.0.0.1",
+        host="0.0.0.0",
         port=5001,
         debug=False
     )

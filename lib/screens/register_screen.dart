@@ -354,8 +354,8 @@ class _RegisterScreenState extends State<RegisterScreen> {
                         ),
                       ),
                   validator: (value) {
-                    if (value == null || value.length < 8) {
-                      return 'Password must contain at least 8 characters';
+                    if (value == null || value.length < 10) {
+                      return 'Password must contain at least 10 characters';
                     }
                     if (!RegExp(r'[A-Z]').hasMatch(value) ||
                         !RegExp(r'[a-z]').hasMatch(value) ||

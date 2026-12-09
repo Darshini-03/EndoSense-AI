@@ -12,7 +12,6 @@ class AuthService {
       'password': password,
     });
 
-    // Save token returned by backend.
     final token = response['token'] ?? response['access_token'];
 
     if (token is String && token.isNotEmpty) {
@@ -39,6 +38,30 @@ class AuthService {
       'gender': gender,
       'password': password,
     });
+  }
+
+  // FETCH LOGGED-IN USER PROFILE
+  static Future<Map<String, dynamic>> getProfile() async {
+    final token = await StorageService.getToken();
+
+    if (token == null || token.isEmpty) {
+      throw Exception('Please login again.');
+    }
+
+    return await ApiService.get('/me', token: token);
+  }
+
+  // UPDATE USER PROFILE
+  static Future<Map<String, dynamic>> updateProfile({
+    required String name,
+  }) async {
+    final token = await StorageService.getToken();
+
+    if (token == null || token.isEmpty) {
+      throw Exception('Please login again.');
+    }
+
+    return await ApiService.put('/me', {'name': name}, token: token);
   }
 
   // FORGOT PASSWORD
