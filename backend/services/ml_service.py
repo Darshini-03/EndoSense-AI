@@ -42,14 +42,24 @@ FEATURES = {
     ]
 }
 
+FEATURES["metabolic"] = [
+    "RIDAGEYR",
+    "RIAGENDR",
+    "RIDRETH3",
+    "BMXBMI",
+    "DMDEDUC2",
+    "INDFMPIR"
+]
+
 MODEL_FILES = {
+    "metabolic": "metabolic_syndrome_model.pkl",
     "pcos": "pcos_model.pkl",
     "thyroid": "thyroid_model.pkl",
     "diabetes": "diabetes_model.pkl"
 }
 
 
-@lru_cache(maxsize=3)
+@lru_cache(maxsize=4)
 def load_model(category):
 
     if category not in MODEL_FILES:
@@ -122,6 +132,29 @@ def prepare_input(category, input_data):
             )
 
         values[feature] = value
+
+    if category == "metabolic":
+
+        if not 20 <= values["RIDAGEYR"] <= 80:
+            raise ValueError("Age must be between 20 and 80")
+
+        if not values["RIDAGEYR"].is_integer():
+            raise ValueError("Age must be an integer")
+
+        if values["RIAGENDR"] not in (1, 2):
+            raise ValueError("RIAGENDR must be 1 or 2")
+
+        if values["RIDRETH3"] not in (1, 2, 3, 4, 6, 7):
+            raise ValueError("Invalid RIDRETH3 category code")
+
+        if values["DMDEDUC2"] not in (1, 2, 3, 4, 5):
+            raise ValueError("Invalid education category")
+
+        if not 0 < values["BMXBMI"] <= 100:
+            raise ValueError("Invalid BMI")
+
+        if not 0 <= values["INDFMPIR"] <= 5:
+            raise ValueError("INDFMPIR must be between 0 and 5")
 
     return pd.DataFrame([values], columns=required)
 
