@@ -10,6 +10,7 @@ from database import db
 from models import RiskAlert
 
 from services.risk_alert_service import (
+    check_red_flags,
     generate_health_alerts
 )
 
@@ -223,4 +224,38 @@ def delete_alert(alert_id):
     return jsonify({
         "success": True,
         "message": "Alert deleted successfully"
+    }), 200
+
+
+# RED FLAG SOS PHRASE CHECK
+@alert_bp.route("/alerts/sos", methods=["POST"])
+@jwt_required()
+def red_flag_sos():
+
+    data = request.get_json(silent=True)
+
+    if not isinstance(data, dict):
+        return jsonify({
+            "success": False,
+            "message": "Valid JSON data required"
+        }), 400
+
+    if set(data) - {"symptoms"}:
+        return jsonify({
+            "success": False,
+            "message": "Unexpected request field"
+        }), 400
+
+    try:
+        result = check_red_flags(data.get("symptoms"))
+    except ValueError as error:
+        return jsonify({
+            "success": False,
+            "message": str(error)
+        }), 400
+
+    return jsonify({
+        "success": True,
+        "feature": "red_flag_sos",
+        "check": result
     }), 200

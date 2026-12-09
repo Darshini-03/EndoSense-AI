@@ -10,6 +10,96 @@ from models import (
 )
 
 
+URGENT_PHRASES = (
+    "chest pain",
+    "difficulty breathing",
+    "shortness of breath",
+    "fainting",
+    "fainted",
+    "loss of consciousness",
+    "severe bleeding",
+    "seizure",
+    "suicidal",
+    "suicide",
+    "self-harm",
+    "severe abdominal pain",
+)
+
+SELF_HARM_PHRASES = ("suicidal", "suicide", "self-harm")
+
+
+def check_red_flags(symptoms):
+
+    if not isinstance(symptoms, list) or not symptoms:
+        raise ValueError(
+            "symptoms must be a non-empty list of short text values"
+        )
+
+    if len(symptoms) > 30:
+        raise ValueError("At most 30 symptoms can be checked")
+
+    normalized = []
+
+    for item in symptoms:
+
+        if (
+            not isinstance(item, str)
+            or not item.strip()
+            or len(item.strip()) > 120
+        ):
+            raise ValueError(
+                "Each symptom must be a short text value"
+            )
+
+        normalized.append(item.strip().lower())
+
+    combined = " | ".join(normalized)
+
+    matched = [
+        phrase for phrase in URGENT_PHRASES
+        if phrase in combined
+    ]
+
+    self_harm = any(
+        phrase in matched for phrase in SELF_HARM_PHRASES
+    )
+
+    if self_harm:
+        message = (
+            "If you may hurt yourself, seek immediate help "
+            "from local emergency services or someone you trust. "
+            "In the US and Canada you can call or text 988. "
+            "This app cannot assess emergencies."
+        )
+    elif matched:
+        message = (
+            "Some entries match concerns that need urgent "
+            "in-person care. Contact local emergency services "
+            "or a clinician. This check does not diagnose "
+            "a condition."
+        )
+    else:
+        message = (
+            "No listed urgent phrases were found in this "
+            "submission. This is not a medical clearance."
+        )
+
+    return {
+        "status": "awareness_check_completed",
+        "urgent_care_suggested": bool(matched),
+        "matched_concerns": matched,
+        "risk_score": None,
+        "clinical_validation": False,
+        "live_monitoring": False,
+        "message": message,
+        "disclaimer": (
+            "Red Flag SOS is an awareness phrase check. "
+            "It is not emergency detection, diagnosis, "
+            "or a medical risk score."
+        )
+    }
+
+
 # PREVENT REPEATED ALERTS
 def create_alert(
     user_id,
