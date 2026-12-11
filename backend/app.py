@@ -21,6 +21,7 @@ from routes.alert_routes import alert_bp
 from routes.digital_twin_routes import digital_twin_bp
 from routes.community_routes import community_bp
 from routes.analytics_routes import analytics_bp
+from routes.advanced_routes import advanced_bp
 
 
 # --------------------------------------------------
@@ -51,17 +52,24 @@ db.init_app(app)
 # REQUEST SIZE LIMIT
 # --------------------------------------------------
 
+UPLOAD_LIMITS_MB = {
+    "lab.upload_lab_report": 11,
+    "advanced.analyze_image": 6,
+    "advanced.analyze_voice_upload": 8,
+}
+
+def request_limit_mb():
+
+    if request.method != "POST":
+        return 1
+
+    return UPLOAD_LIMITS_MB.get(request.endpoint, 1)
+
+
 @app.before_request
 def apply_request_size_limit():
 
-    if (
-        request.endpoint == "lab.upload_lab_report"
-        and request.method == "POST"
-    ):
-        request.max_content_length = 11 * 1024 * 1024
-
-    else:
-        request.max_content_length = 1 * 1024 * 1024
+    request.max_content_length = request_limit_mb() * 1024 * 1024
 
     if (
         request.content_length is not None
@@ -73,11 +81,7 @@ def apply_request_size_limit():
 @app.errorhandler(RequestEntityTooLarge)
 def handle_file_too_large(error):
 
-    limit = (
-        11
-        if request.endpoint == "lab.upload_lab_report"
-        else 1
-    )
+    limit = request_limit_mb()
 
     return jsonify({
         "success": False,
@@ -104,6 +108,7 @@ app.register_blueprint(alert_bp)
 app.register_blueprint(digital_twin_bp)
 app.register_blueprint(community_bp)
 app.register_blueprint(analytics_bp)
+app.register_blueprint(advanced_bp)
 
 
 # --------------------------------------------------

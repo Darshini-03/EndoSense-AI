@@ -9,3 +9,16 @@ instance/
 uploads/
 .pytest_cache/
 *.bak
+
+# Local development and handover files
+ml_handover/
+.cursorignore
+.cursor/
+.vscode/
+*.zip
+*.log
+.env.*
+!.env.example
+*.db-journal
+*.db-wal
+*.db-shm

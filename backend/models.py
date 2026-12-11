@@ -445,3 +445,71 @@ class DigitalTwinSimulation(db.Model):
         db.DateTime(timezone=True),
         default=utc_now
     )
+
+
+# 11. ADVANCED FEATURE RESULT
+class AdvancedFeatureRecord(db.Model):
+    __tablename__ = "advanced_feature_records"
+
+    record_id = db.Column(
+        db.Integer, primary_key=True
+    )
+
+    user_id = db.Column(
+        db.Integer,
+        db.ForeignKey("users.user_id"),
+        nullable=False,
+        index=True
+    )
+
+    feature_name = db.Column(
+        db.String(40),
+        nullable=False,
+        index=True
+    )
+
+    result = db.Column(
+        db.JSON,
+        nullable=False
+    )
+
+    created_at = db.Column(
+        db.DateTime(timezone=True),
+        default=utc_now
+    )
+
+
+# 12. CONSENTED ANONYMOUS TWIN PROFILE
+class AnonymousTwinProfile(db.Model):
+    __tablename__ = "anonymous_twin_profiles"
+
+    twin_profile_id = db.Column(
+        db.Integer, primary_key=True
+    )
+
+    user_id = db.Column(
+        db.Integer,
+        db.ForeignKey("users.user_id"),
+        nullable=False,
+        unique=True,
+        index=True
+    )
+
+    consent_given = db.Column(
+        db.Boolean,
+        nullable=False,
+        default=False
+    )
+
+    sleep_hours = db.Column(db.Float, nullable=False)
+    stress_level = db.Column(db.Float, nullable=False)
+    cycle_length = db.Column(db.Float, nullable=False)
+    acne_score = db.Column(db.Float, nullable=False)
+    fatigue_score = db.Column(db.Float, nullable=False)
+    cravings_score = db.Column(db.Float, nullable=False)
+
+    updated_at = db.Column(
+        db.DateTime(timezone=True),
+        default=utc_now,
+        onupdate=utc_now
+    )
