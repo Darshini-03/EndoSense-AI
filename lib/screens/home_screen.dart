@@ -5,6 +5,8 @@ import 'profile_screen.dart';
 import 'assessment_screen.dart';
 import 'history_screen.dart';
 import 'insights_screen.dart';
+import 'graphics_dashboard_screen.dart';
+import 'assessment_history_screen.dart';
 
 class HomeScreen extends StatefulWidget {
   const HomeScreen({super.key});
@@ -16,84 +18,62 @@ class HomeScreen extends StatefulWidget {
 class _HomeScreenState extends State<HomeScreen> {
   int _selectedIndex = 0;
 
-  // Open Assessment Screen
+  Future<void> _openPage(int index, Widget page) async {
+    setState(() {
+      _selectedIndex = index;
+    });
+
+    await Navigator.push(
+      context,
+      MaterialPageRoute(builder: (context) => page),
+    );
+
+    if (!mounted) return;
+
+    setState(() {
+      _selectedIndex = 0;
+    });
+  }
+
   Future<void> _openAssessment() async {
-    await Navigator.push(
-      context,
-      MaterialPageRoute(builder: (context) => const AssessmentScreen()),
-    );
-
-    if (!mounted) return;
-
-    setState(() {
-      _selectedIndex = 0;
-    });
+    await _openPage(1, const AssessmentScreen());
   }
 
-  // Open History Screen
   Future<void> _openHistory() async {
-    await Navigator.push(
-      context,
-      MaterialPageRoute(builder: (context) => const HistoryScreen()),
-    );
+    await _openPage(5, const HistoryScreen());
   }
 
-  // Open Insights Screen
   Future<void> _openInsights() async {
-    await Navigator.push(
-      context,
-      MaterialPageRoute(builder: (context) => const InsightsScreen()),
-    );
-
-    if (!mounted) return;
-
-    setState(() {
-      _selectedIndex = 0;
-    });
+    await _openPage(3, const InsightsScreen());
   }
 
-  // Bottom Navigation
   Future<void> _onItemTapped(int index) async {
-    if (index == 0) {
-      setState(() {
-        _selectedIndex = 0;
-      });
-      return;
-    }
+    switch (index) {
+      case 0:
+        setState(() {
+          _selectedIndex = 0;
+        });
+        break;
 
-    if (index == 1) {
-      setState(() {
-        _selectedIndex = 1;
-      });
+      case 1:
+        await _openAssessment();
+        break;
 
-      await _openAssessment();
-      return;
-    }
+      case 2:
+        await _openPage(2, const GraphicsDashboardScreen());
+        break;
 
-    if (index == 2) {
-      setState(() {
-        _selectedIndex = 2;
-      });
+      case 3:
+        await _openInsights();
+        break;
 
-      await _openInsights();
-      return;
-    }
+      case 4:
+        await _openPage(4, const ProfileScreen());
+        break;
 
-    if (index == 3) {
-      setState(() {
-        _selectedIndex = 3;
-      });
-
-      await Navigator.push(
-        context,
-        MaterialPageRoute(builder: (context) => const ProfileScreen()),
-      );
-
-      if (!mounted) return;
-
-      setState(() {
-        _selectedIndex = 0;
-      });
+      case 5:
+        await _openPage(5, const AssessmentHistoryScreen());
+        break;
     }
   }
 
@@ -126,7 +106,7 @@ class _HomeScreenState extends State<HomeScreen> {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             const Text(
-              'Hello, Welcome! 👋',
+              'Hello, Welcome!',
               style: TextStyle(
                 fontSize: 25,
                 fontWeight: FontWeight.bold,
@@ -143,7 +123,6 @@ class _HomeScreenState extends State<HomeScreen> {
 
             const SizedBox(height: 25),
 
-            // Main Banner
             Container(
               width: double.infinity,
               padding: const EdgeInsets.all(22),
@@ -203,7 +182,6 @@ class _HomeScreenState extends State<HomeScreen> {
 
             const SizedBox(height: 30),
 
-            // Health Overview
             const Text(
               'Health Overview',
               style: TextStyle(
@@ -225,9 +203,7 @@ class _HomeScreenState extends State<HomeScreen> {
                     const Color(0xFFE5F5F2),
                   ),
                 ),
-
                 const SizedBox(width: 14),
-
                 Expanded(
                   child: _buildOverviewCard(
                     Icons.analytics_outlined,
@@ -251,10 +227,7 @@ class _HomeScreenState extends State<HomeScreen> {
                     const Color(0xFFFFF1E5),
                   ),
                 ),
-
                 const SizedBox(width: 14),
-
-                // Clickable History Card
                 Expanded(
                   child: InkWell(
                     onTap: _openHistory,
@@ -272,7 +245,6 @@ class _HomeScreenState extends State<HomeScreen> {
 
             const SizedBox(height: 30),
 
-            // Recent Activity
             const Text(
               'Recent Activity',
               style: TextStyle(
@@ -320,7 +292,6 @@ class _HomeScreenState extends State<HomeScreen> {
 
             const SizedBox(height: 20),
 
-            // Disclaimer
             Container(
               padding: const EdgeInsets.all(14),
               decoration: BoxDecoration(
@@ -331,9 +302,7 @@ class _HomeScreenState extends State<HomeScreen> {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Icon(Icons.info_outline, color: AppTheme.primaryColor),
-
                   SizedBox(width: 10),
-
                   Expanded(
                     child: Text(
                       'EndoSense-AI provides preliminary health awareness insights and is not a substitute for professional medical diagnosis.',
@@ -347,7 +316,6 @@ class _HomeScreenState extends State<HomeScreen> {
         ),
       ),
 
-      // Bottom Navigation
       bottomNavigationBar: BottomNavigationBar(
         currentIndex: _selectedIndex,
         onTap: _onItemTapped,
@@ -359,27 +327,31 @@ class _HomeScreenState extends State<HomeScreen> {
             icon: Icon(Icons.home_rounded),
             label: 'Home',
           ),
-
           BottomNavigationBarItem(
             icon: Icon(Icons.assignment_outlined),
             label: 'Assessment',
           ),
-
+          BottomNavigationBarItem(
+            icon: Icon(Icons.dashboard_outlined),
+            label: 'Dashboard',
+          ),
           BottomNavigationBarItem(
             icon: Icon(Icons.insights_rounded),
             label: 'Insights',
           ),
-
           BottomNavigationBarItem(
             icon: Icon(Icons.person_outline),
             label: 'Profile',
+          ),
+          BottomNavigationBarItem(
+            icon: Icon(Icons.history_rounded),
+            label: 'History',
           ),
         ],
       ),
     );
   }
 
-  // Overview Card Widget
   Widget _buildOverviewCard(
     IconData icon,
     String title,
@@ -396,16 +368,12 @@ class _HomeScreenState extends State<HomeScreen> {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Icon(icon, size: 30, color: AppTheme.primaryColor),
-
           const SizedBox(height: 15),
-
           Text(
             title,
             style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 14),
           ),
-
           const SizedBox(height: 5),
-
           Text(
             subtitle,
             style: const TextStyle(color: Colors.black54, fontSize: 12),

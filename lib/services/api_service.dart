@@ -3,7 +3,10 @@ import 'dart:convert';
 import 'package:http/http.dart' as http;
 
 class ApiService {
+  // Android emulator backend URL
   static const String baseUrl = 'http://10.0.2.2:5001';
+
+  static const Duration timeoutDuration = Duration(seconds: 30);
 
   static Map<String, String> _headers({String? token}) {
     return {
@@ -26,7 +29,7 @@ class ApiService {
             headers: _headers(token: token),
             body: jsonEncode(data),
           )
-          .timeout(const Duration(seconds: 30));
+          .timeout(timeoutDuration);
 
       return _handleResponse(response);
     } catch (e) {
@@ -42,7 +45,7 @@ class ApiService {
     try {
       final response = await http
           .get(Uri.parse('$baseUrl$endpoint'), headers: _headers(token: token))
-          .timeout(const Duration(seconds: 30));
+          .timeout(timeoutDuration);
 
       return _handleResponse(response);
     } catch (e) {
@@ -63,7 +66,7 @@ class ApiService {
             headers: _headers(token: token),
             body: jsonEncode(data),
           )
-          .timeout(const Duration(seconds: 30));
+          .timeout(timeoutDuration);
 
       return _handleResponse(response);
     } catch (e) {
@@ -82,7 +85,7 @@ class ApiService {
             Uri.parse('$baseUrl$endpoint'),
             headers: _headers(token: token),
           )
-          .timeout(const Duration(seconds: 30));
+          .timeout(timeoutDuration);
 
       return _handleResponse(response);
     } catch (e) {
@@ -111,8 +114,17 @@ class ApiService {
     }
 
     final message =
-        data['message'] ?? data['error'] ?? data['msg'] ?? 'Request failed.';
+        data['message']?.toString() ??
+        data['error']?.toString() ??
+        data['msg']?.toString() ??
+        'Server error: ${response.statusCode}';
 
-    throw Exception(message.toString());
+    final errors = data['errors'];
+
+    if (errors is List && errors.isNotEmpty) {
+      throw Exception('$message: ${errors.join('; ')}');
+    }
+
+    throw Exception(message);
   }
 }

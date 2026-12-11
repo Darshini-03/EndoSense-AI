@@ -1,19 +1,15 @@
-
 import math
 
 
 def validate_assessment(data):
-
     errors = []
 
-    # Allowed fields
     allowed_fields = {
         "symptom_data",
         "measurement_data",
         "additional_information"
     }
 
-    # Supported symptoms
     allowed_symptoms = {
         "acne",
         "fatigue",
@@ -22,51 +18,72 @@ def validate_assessment(data):
         "excessive_thirst"
     }
 
-    # 1. Validate request format
+    allowed_body_symptoms = {
+        "Head": ["Headache", "Dizziness", "Migraine"],
+        "Chest": ["Chest pain", "Tightness", "Discomfort"],
+        "Abdomen": ["Abdominal pain", "Bloating", "Nausea"],
+        "Left Arm": ["Pain", "Numbness", "Weakness"],
+        "Right Arm": ["Pain", "Numbness", "Weakness"],
+        "Left Leg": ["Pain", "Swelling", "Numbness"],
+        "Right Leg": ["Pain", "Swelling", "Numbness"]
+    }
+
     if not isinstance(data, dict):
         return ["Request must be a JSON object"]
 
-    # Reject unexpected fields
     for field in data:
         if field not in allowed_fields:
             errors.append(f"Unexpected field: {field}")
 
-    # 2. Validate symptom data
     symptoms = data.get("symptom_data")
 
     if not isinstance(symptoms, dict) or not symptoms:
         errors.append("Valid symptom_data is required")
-
     else:
         for name, value in symptoms.items():
 
-            if name not in allowed_symptoms:
-                errors.append(
-                    f"Unsupported symptom: {name}"
-                )
+            if name == "body_areas":
+                if not isinstance(value, dict) or not value:
+                    errors.append("body_areas must be a non-empty object")
+                    continue
 
-            if not isinstance(value, bool):
-                errors.append(
-                    f"Symptom '{name}' must be true or false"
-                )
+                for area, selected in value.items():
+                    if area not in allowed_body_symptoms:
+                        errors.append(f"Unsupported body area: {area}")
+                        continue
 
-    # 3. Validate measurement data
+                    if not isinstance(selected, list) or not selected:
+                        errors.append(
+                            f"Symptoms for {area} must be a non-empty list"
+                        )
+                        continue
+
+                    for symptom in selected:
+                        if symptom not in allowed_body_symptoms[area]:
+                            errors.append(
+                                f"Unsupported symptom '{symptom}' for {area}"
+                            )
+
+            elif name in allowed_symptoms:
+                if not isinstance(value, bool):
+                    errors.append(
+                        f"Symptom '{name}' must be true or false"
+                    )
+            else:
+                errors.append(f"Unsupported symptom: {name}")
+
     measurements = data.get("measurement_data")
 
     if not isinstance(measurements, dict):
         errors.append("Valid measurement_data is required")
-
     else:
-
         allowed_measurements = {
             "age", "height_cm", "weight_kg", "waist_cm"
         }
 
         for field in measurements:
             if field not in allowed_measurements:
-                errors.append(
-                    f"Unexpected measurement field: {field}"
-                )
+                errors.append(f"Unexpected measurement field: {field}")
 
         age = measurements.get("age")
 
@@ -77,58 +94,34 @@ def validate_assessment(data):
         ):
             errors.append("Age must be between 18 and 100")
 
-        height = measurements.get("height_cm")
+        for field, minimum, maximum, message in [
+            ("height_cm", 80, 250, "Height must be between 80 and 250 cm"),
+            ("weight_kg", 20, 300, "Weight must be between 20 and 300 kg"),
+            ("waist_cm", 30, 250, "Waist must be between 30 and 250 cm")
+        ]:
+            value = measurements.get(field)
 
-        if (
-            isinstance(height, bool)
-            or not isinstance(height, (int, float))
-            or not math.isfinite(height)
-            or not 80 <= height <= 250
-        ):
-            errors.append(
-                "Height must be between 80 and 250 cm"
-            )
-
-        weight = measurements.get("weight_kg")
-
-        if (
-            isinstance(weight, bool)
-            or not isinstance(weight, (int, float))
-            or not math.isfinite(weight)
-            or not 20 <= weight <= 300
-        ):
-            errors.append(
-                "Weight must be between 20 and 300 kg"
-            )
-
-        waist = measurements.get("waist_cm")
-
-        if waist is not None:
-            if (
-                isinstance(waist, bool)
-                or not isinstance(waist, (int, float))
-                or not math.isfinite(waist)
-                or not 30 <= waist <= 250
+            if value is not None and (
+                isinstance(value, bool)
+                or not isinstance(value, (int, float))
+                or not math.isfinite(value)
+                or not minimum <= value <= maximum
             ):
-                errors.append(
-                    "Waist must be between 30 and 250 cm"
-                )
+                errors.append(message)
 
-    # 4. Validate additional information
+        for field in ("height_cm", "weight_kg"):
+            if measurements.get(field) is None:
+                errors.append(f"{field} is required")
+
     additional = data.get("additional_information")
 
     if additional is not None:
-
         if not isinstance(additional, dict):
             errors.append(
                 "additional_information must be an object"
             )
-
         else:
-
-            allowed_additional = {
-                "sleep_hours", "stress_level"
-            }
+            allowed_additional = {"sleep_hours", "stress_level"}
 
             for field in additional:
                 if field not in allowed_additional:
@@ -138,28 +131,24 @@ def validate_assessment(data):
 
             sleep = additional.get("sleep_hours")
 
-            if sleep is not None:
-                if (
-                    isinstance(sleep, bool)
-                    or not isinstance(sleep, (int, float))
-                    or not math.isfinite(sleep)
-                    or not 0 <= sleep <= 24
-                ):
-                    errors.append(
-                        "Sleep hours must be between 0 and 24"
-                    )
+            if sleep is not None and (
+                isinstance(sleep, bool)
+                or not isinstance(sleep, (int, float))
+                or not math.isfinite(sleep)
+                or not 0 <= sleep <= 24
+            ):
+                errors.append(
+                    "Sleep hours must be between 0 and 24"
+                )
 
             stress = additional.get("stress_level")
 
-            if stress is not None:
-                if (
-                    not isinstance(stress, str)
-                    or stress.lower() not in [
-                        "low", "moderate", "high"
-                    ]
-                ):
-                    errors.append(
-                        "Stress level must be low, moderate or high"
-                    )
+            if stress is not None and (
+                not isinstance(stress, str)
+                or stress.lower() not in ["low", "moderate", "high"]
+            ):
+                errors.append(
+                    "Stress level must be low, moderate or high"
+                )
 
     return errors
