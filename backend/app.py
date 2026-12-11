@@ -22,7 +22,7 @@ from routes.digital_twin_routes import digital_twin_bp
 from routes.community_routes import community_bp
 from routes.analytics_routes import analytics_bp
 from routes.advanced_routes import advanced_bp
-
+from routes.tracking_routes import tracking_bp
 
 # --------------------------------------------------
 # FLASK APPLICATION INITIALIZATION
@@ -109,7 +109,7 @@ app.register_blueprint(digital_twin_bp)
 app.register_blueprint(community_bp)
 app.register_blueprint(analytics_bp)
 app.register_blueprint(advanced_bp)
-
+app.register_blueprint(tracking_bp)
 
 # --------------------------------------------------
 # DATABASE TABLE CREATION

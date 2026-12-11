@@ -3,10 +3,11 @@ import 'package:flutter/material.dart';
 import '../utils/app_theme.dart';
 import 'profile_screen.dart';
 import 'assessment_screen.dart';
-import 'history_screen.dart';
 import 'insights_screen.dart';
 import 'graphics_dashboard_screen.dart';
 import 'assessment_history_screen.dart';
+import 'symptom_tracking_screen.dart';
+import 'health_data_screen.dart';
 
 class HomeScreen extends StatefulWidget {
   const HomeScreen({super.key});
@@ -40,11 +41,19 @@ class _HomeScreenState extends State<HomeScreen> {
   }
 
   Future<void> _openHistory() async {
-    await _openPage(5, const HistoryScreen());
+    await _openPage(5, const AssessmentHistoryScreen());
   }
 
   Future<void> _openInsights() async {
     await _openPage(3, const InsightsScreen());
+  }
+
+  Future<void> _openSymptomTracking() async {
+    await _openPage(0, const SymptomTrackingScreen());
+  }
+
+  Future<void> _openHealthData() async {
+    await _openPage(0, const HealthDataScreen());
   }
 
   Future<void> _onItemTapped(int index) async {
@@ -72,7 +81,7 @@ class _HomeScreenState extends State<HomeScreen> {
         break;
 
       case 5:
-        await _openPage(5, const AssessmentHistoryScreen());
+        await _openHistory();
         break;
     }
   }
@@ -123,6 +132,7 @@ class _HomeScreenState extends State<HomeScreen> {
 
             const SizedBox(height: 25),
 
+            // Main Banner
             Container(
               width: double.infinity,
               padding: const EdgeInsets.all(22),
@@ -201,6 +211,7 @@ class _HomeScreenState extends State<HomeScreen> {
                     'Symptoms',
                     'Track',
                     const Color(0xFFE5F5F2),
+                    onTap: _openSymptomTracking,
                   ),
                 ),
                 const SizedBox(width: 14),
@@ -210,6 +221,7 @@ class _HomeScreenState extends State<HomeScreen> {
                     'Health Data',
                     'Monitor',
                     const Color(0xFFEAF1FF),
+                    onTap: _openHealthData,
                   ),
                 ),
               ],
@@ -225,19 +237,17 @@ class _HomeScreenState extends State<HomeScreen> {
                     'AI Screening',
                     'Explore',
                     const Color(0xFFFFF1E5),
+                    onTap: _openAssessment,
                   ),
                 ),
                 const SizedBox(width: 14),
                 Expanded(
-                  child: InkWell(
+                  child: _buildOverviewCard(
+                    Icons.history_rounded,
+                    'History',
+                    'View',
+                    const Color(0xFFF2EAFE),
                     onTap: _openHistory,
-                    borderRadius: BorderRadius.circular(18),
-                    child: _buildOverviewCard(
-                      Icons.history_rounded,
-                      'History',
-                      'View',
-                      const Color(0xFFF2EAFE),
-                    ),
                   ),
                 ),
               ],
@@ -262,7 +272,9 @@ class _HomeScreenState extends State<HomeScreen> {
               decoration: BoxDecoration(
                 color: Colors.white,
                 borderRadius: BorderRadius.circular(18),
-                border: Border.all(color: Colors.grey.shade200),
+                border: Border.fromBorderSide(
+                  BorderSide(color: Colors.black12),
+                ),
               ),
               child: Column(
                 children: [
@@ -356,29 +368,34 @@ class _HomeScreenState extends State<HomeScreen> {
     IconData icon,
     String title,
     String subtitle,
-    Color backgroundColor,
-  ) {
-    return Container(
-      padding: const EdgeInsets.all(16),
-      decoration: BoxDecoration(
-        color: backgroundColor,
-        borderRadius: BorderRadius.circular(18),
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Icon(icon, size: 30, color: AppTheme.primaryColor),
-          const SizedBox(height: 15),
-          Text(
-            title,
-            style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 14),
-          ),
-          const SizedBox(height: 5),
-          Text(
-            subtitle,
-            style: const TextStyle(color: Colors.black54, fontSize: 12),
-          ),
-        ],
+    Color backgroundColor, {
+    required VoidCallback onTap,
+  }) {
+    return InkWell(
+      onTap: onTap,
+      borderRadius: BorderRadius.circular(18),
+      child: Container(
+        padding: const EdgeInsets.all(16),
+        decoration: BoxDecoration(
+          color: backgroundColor,
+          borderRadius: BorderRadius.circular(18),
+        ),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Icon(icon, size: 30, color: AppTheme.primaryColor),
+            const SizedBox(height: 15),
+            Text(
+              title,
+              style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 14),
+            ),
+            const SizedBox(height: 5),
+            Text(
+              subtitle,
+              style: const TextStyle(color: Colors.black54, fontSize: 12),
+            ),
+          ],
+        ),
       ),
     );
   }

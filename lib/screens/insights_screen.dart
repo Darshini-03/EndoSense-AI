@@ -107,6 +107,8 @@ class _InsightsScreenState extends State<InsightsScreen> {
           final mlStatus = _map(mlResponse['status']);
 
           final foodTracking = _map(patterns['food_tracking']);
+          final healthMeasurements = _map(patterns['health_measurements']);
+
           final components = _map(score['components']);
           final profile = _map(report['profile']);
           final labReports = _map(report['lab_reports']);
@@ -314,6 +316,56 @@ class _InsightsScreenState extends State<InsightsScreen> {
 
                 const SizedBox(height: 25),
 
+                // Health Measurements
+                _sectionTitle('Health Measurements'),
+
+                const SizedBox(height: 12),
+
+                _infoCard(
+                  Icons.monitor_weight_outlined,
+                  'Average Weight',
+                  _display(
+                    healthMeasurements['average_weight_kg'],
+                    suffix: ' kg',
+                  ),
+                ),
+
+                _infoCard(
+                  Icons.favorite_outline,
+                  'Average Blood Pressure',
+                  healthMeasurements['average_systolic_bp'] != null &&
+                          healthMeasurements['average_diastolic_bp'] != null
+                      ? '${healthMeasurements['average_systolic_bp']}/'
+                            '${healthMeasurements['average_diastolic_bp']} mmHg'
+                      : 'No data',
+                ),
+
+                _infoCard(
+                  Icons.water_drop_outlined,
+                  'Average Blood Glucose',
+                  _display(
+                    healthMeasurements['average_glucose_mg_dl'],
+                    suffix: ' mg/dL',
+                  ),
+                ),
+
+                _infoCard(
+                  Icons.monitor_heart_outlined,
+                  'Average Heart Rate',
+                  _display(
+                    healthMeasurements['average_heart_rate_bpm'],
+                    suffix: ' bpm',
+                  ),
+                ),
+
+                _infoCard(
+                  Icons.analytics_outlined,
+                  'Total Measurement Records',
+                  _display(healthMeasurements['total_records']),
+                ),
+
+                const SizedBox(height: 25),
+
                 // Food Tracking
                 _sectionTitle('Food Tracking'),
 
@@ -343,6 +395,12 @@ class _InsightsScreenState extends State<InsightsScreen> {
                 _sectionTitle('Frequent Symptoms'),
 
                 const SizedBox(height: 12),
+
+                _infoCard(
+                  Icons.medical_information_outlined,
+                  'Total Symptom Entries',
+                  _display(patterns['total_symptom_entries']),
+                ),
 
                 if (frequentSymptoms.isEmpty)
                   _emptyCard('No symptoms recorded.')

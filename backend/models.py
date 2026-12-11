@@ -513,3 +513,49 @@ class AnonymousTwinProfile(db.Model):
         default=utc_now,
         onupdate=utc_now
     )
+
+# 13. SYMPTOM TRACKING MODEL
+class SymptomEntry(db.Model):
+    __tablename__ = "symptom_entries"
+
+    symptom_id = db.Column(db.Integer, primary_key=True)
+
+    user_id = db.Column(
+        db.Integer,
+        db.ForeignKey("users.user_id"),
+        nullable=False,
+        index=True
+    )
+
+    symptom_name = db.Column(db.String(100), nullable=False)
+    severity = db.Column(db.Integer, nullable=False)
+    log_date = db.Column(db.Date, nullable=False, default=date.today)
+    duration = db.Column(db.String(50))
+    notes = db.Column(db.Text)
+
+    created_at = db.Column(db.DateTime(timezone=True), default=utc_now)
+
+
+# 14. HEALTH MEASUREMENT MODEL
+class HealthMeasurement(db.Model):
+    __tablename__ = "health_measurements"
+
+    measurement_id = db.Column(db.Integer, primary_key=True)
+
+    user_id = db.Column(
+        db.Integer,
+        db.ForeignKey("users.user_id"),
+        nullable=False,
+        index=True
+    )
+
+    weight_kg = db.Column(db.Float)
+    systolic_bp = db.Column(db.Integer)
+    diastolic_bp = db.Column(db.Integer)
+    glucose_mg_dl = db.Column(db.Float)
+    heart_rate_bpm = db.Column(db.Integer)
+
+    log_date = db.Column(db.Date, nullable=False, default=date.today)
+    notes = db.Column(db.Text)
+
+    created_at = db.Column(db.DateTime(timezone=True), default=utc_now)
